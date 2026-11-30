@@ -25,5 +25,19 @@ async def main():
             model=llm,
             tools=tools,
             system_prompt="you are a helpful task management assistant",
-            checkpoint = InMemorySaver()
+            checkpointer = InMemorySaver()
         )
+
+        config = {"configurable": {"thread_id": str(uuid4())}}
+        human_question = "Can you help me?"
+
+        while human_question != "q":
+            result = await agent.ainvoke({"messages": [HumanMessage(content=human_question)], "config": config})
+
+            print(result["messages"][-1].text)
+
+            human_question = input("Ask a question (or 'q' to exit): \n")
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
