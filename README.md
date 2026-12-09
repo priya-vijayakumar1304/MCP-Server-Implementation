@@ -1,4 +1,4 @@
-# MCP Server Implementation for AI Application:
+# MCP Server Implementation for AI Agents:
 
 > An end-to-end learning project for building an MCP server, connecting clients, and giving an AI agent access to persistent tools.
 
