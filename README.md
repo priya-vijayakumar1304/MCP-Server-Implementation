@@ -91,7 +91,7 @@ The status is restricted to the three values shown above. Priority is currently 
 
 - Python 3.12 or newer
 - [`uv`](https://docs.astral.sh/uv/getting-started/installation/) for the locked project environment
-- An OpenAI API key only if you plan to run the optional LangChain agent
+- A Groq API key only if you plan to run the optional LangChain agent
 
 Clone the repository, open a terminal in its root directory, then install the project dependencies:
 
@@ -102,13 +102,13 @@ uv sync --locked
 Initialize the SQLite schema. The helper creates the data directory and table if they are missing, and is safe to run again.
 
 ```bash
-uv run python -c "from mcp_server_blueprint.database import init_db; init_db()"
+uv run python -c "from mcp_server.database import init_db; init_db()"
 ```
 
 Start the MCP server:
 
 ```bash
-uv run python -m mcp_server_blueprint.server
+uv run python -m mcp_server.server
 ```
 
 Keep this terminal running. The server listens on port `8000` and serves MCP at `http://127.0.0.1:8000/mcp`.
@@ -117,7 +117,7 @@ Keep this terminal running. The server listens on port `8000` and serves MCP at 
 
 Configure your MCP-compatible host to connect to `http://127.0.0.1:8000/mcp` using its HTTP transport option. Client configuration formats vary, so use the format required by your host.
 
-The repository also includes `src/mcp_server_blueprint/client.py`, which shows how to discover tools and call them with FastMCP's Python client. For a compact example you can run yourself, save this as `try_tools.py` in the repository root while the server is running:
+The repository also includes `src/mcp_server/client.py`, which shows how to discover tools and call them with FastMCP's Python client. For a compact example you can run yourself, save this as `try_tools.py` in the repository root while the server is running:
 
 ```python
 import asyncio
@@ -167,7 +167,7 @@ This example writes a task to `data/tasks.db`; that change remains after the ser
 With the MCP server running, register its HTTP endpoint with the Codex CLI:
 
 ```bash
-codex mcp add mcp_server_blueprint --url http://127.0.0.1:8000/mcp
+codex mcp add mcp_server --url http://127.0.0.1:8000/mcp
 ```
 
 Check that Codex has the server configured:
@@ -199,27 +199,27 @@ The LangChain integration connects to the same MCP endpoint, adapts the discover
 Create a `.env` file in the repository root with your API key:
 
 ```env
-OPENAI_API_KEY=your_openai_api_key_here
+GROQ_API_KEY=your_groq_api_key_here
 ```
 
 Start the server in one terminal, then start the agent in another:
 
 ```bash
-uv run python -m mcp_server_blueprint.langchain_client
+uv run python -m mcp_server.langchain_client
 ```
 
-The model name is configured in `src/mcp_server_blueprint/langchain_client.py`. Change it to a model available to your account if needed. Enter `q` in the interactive prompt to exit.
+The model name is configured in `src/mcp_server/langchain_client.py`. Change it to a model available to your account if needed. Enter `q` in the interactive prompt to exit.
 
 ## Project structure
 
 | Path | Purpose |
 |---|---|
-| `src/mcp_server_blueprint/server.py` | FastMCP server and task tool definitions |
-| `src/mcp_server_blueprint/database.py` | SQLite initialization and task persistence functions |
-| `src/mcp_server_blueprint/client.py` | FastMCP client examples for listing and calling tools |
-| `src/mcp_server_blueprint/langchain_client.py` | Optional LangChain agent connected to the MCP server |
+| `src/mcp_server/server.py` | FastMCP server and task tool definitions |
+| `src/mcp_server/database.py` | SQLite initialization and task persistence functions |
+| `src/mcp_server/client.py` | FastMCP client examples for listing and calling tools |
+| `src/mcp_server/langchain_client.py` | Optional LangChain agent connected to the MCP server |
 | `data/tasks.db` | SQLite database file, created in the project data directory |
-| `.env.example` | Placeholder for the optional `OPENAI_API_KEY` setting |
+| `.env.example` | Placeholder for the optional `GROQ_API_KEY` setting |
 | `pyproject.toml` | Project metadata, Python requirement, and dependencies |
 | `uv.lock` | Resolved dependency versions used by `uv sync --locked` |
 
@@ -240,7 +240,7 @@ Keeping tool definitions and persistence logic in separate modules makes it easi
 - The SQLite file is persistent local state. Review its contents before publishing or sharing the repository, and avoid storing private task data in a public copy.
 - The database path is based on the project location, not the terminal's current working directory.
 - `create_task` accepts any string for `priority`; add validation if your application needs fixed priority values.
-- The console command declared in `pyproject.toml` is currently a placeholder. Use `uv run python -m mcp_server_blueprint.server` to launch the server.
+- The console command declared in `pyproject.toml` is currently a placeholder. Use `uv run python -m mcp_server.server` to launch the server.
 - The checked-in client scripts include demonstration calls that create or update tasks. Review their inputs before running them against data you want to preserve.
 
 ## Troubleshooting
@@ -249,7 +249,7 @@ Keeping tool definitions and persistence logic in separate modules makes it easi
 |---|---|
 | `no such table: tasks` | Run the database initialization command from [Quick start](#quick-start), then restart the server. |
 | Connection refused | Confirm the server is running and the client uses `http://127.0.0.1:8000/mcp`. |
-| The LangChain agent cannot authenticate | Confirm `.env` is in the repository root and contains a valid `OPENAI_API_KEY`. |
+| The LangChain agent cannot authenticate | Confirm `.env` is in the repository root and contains a valid `GROQ_API_KEY`. |
 | The model name is unavailable | Change the configured model in `langchain_client.py` to one enabled for your API account. |
 
 ## Further reading
